@@ -1,32 +1,40 @@
 # Vmware (vsphere)
-## Introduction:
-This document will take you through steps of creating and configuring the database cluster ( 3 nodes, 1 Master and 2 standby ) in the vphere available to you. It also provides scripts to deploy EDB tools like Failover Manager, Postgres Enterprise Manager, etc. We have used Terraform for the provisioning of the infrastructure and Ansible for configuration of EDB software on the provisioned nodes.
 
-We have used centos7 as base AMI for the creation of an instance. 
+## Introduction:
+
+This document will take you through steps of creating and configuring the database cluster ( 3 nodes, 1 Master and 2 standby ) in the Vmware vsphere. It also provides scripts to deploy EDB tools like Failover Manager, Postgres Enterprise Manager, etc. We have used Terraform for the provisioning of the infrastructure and Ansible for configuration of EDB software on the provisioned nodes.
+
+We have used centos7 as base template for the creation of vm. 
 
 ## Prerequisite:
+
 * Terraform installed on your machine
 * Ansible installed on your machine.
 * Vmware vsphere access information and rights
 * Centos-7 Template created with GNOME configured
 * Subscription for EDB yum repository(If using EDB Postgres)
-* sshpass installed on your machine 
-Mac - sshpass -  brew install https://raw.githubusercontent.com/kadwanev/bigboybrew/master/Library/Formula/sshpass.rb)
+* sshpass installed on your machine
+*            (Mac - sshpass -  brew install https://raw.githubusercontent.com/kadwanev/bigboybrew/master/Library/Formula/sshpass.rb)
 
 ## Install Terraform:
-You can install terraform by following the instruction here. We have tested with terraform version 0.12.18 
+
+You can install terraform by following instructions [here](https://www.terraform.io/downloads.html). We have have tested with terraform version 0.12.18 
 
 ## Install Ansible:
-You can install Ansible by the following the instruction here
+You can install Ansible by following instruction [here](https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html)
 
-## Subscription for EDB yum repository
+## Subscription for EDB yum repository:
+
 If you are installing EDB Postgresql you need EDB yum repository credentials to download software. This you have to provide in a terraform input file.
 
-Create a 3 node DB cluster
-## Installation and configuration:
-Download the terraform input file from the git repository. The file will download in the folder. Go inside that folder and edit the file using your favorite editor. 
+# Create a 3 node DB cluster.
 
-Each field has its description commented out.
+## Installation and configuration:
+
+Download deployment scripts from the git repository. The file will download in the folder. Go inside DB_Cluster_VMWARE folder and edit the file having .tf extension using your favorite editor. 
+
+Each field has its description commented out. Please fill the input parameter.
+
 * EDB_yumrepo_username
 * EDB_yumrepo_password
 * dcname
@@ -44,106 +52,132 @@ Each field has its description commented out.
 * password
 * vsphere_server
 
-Though you can find field descriptions in the input file, here are detailed explanations for each of the fields.
-_**EDB_Yum_Repo_Username and EDB_Yum_Repo_Password**_
-This is a mandatory field if you have selected Postgres(pg10,pg11,pg12) as your DB engine. Optional field if you have selected enterprisedb as your dbengine as this field already configured when you have created cluster previously.
 
-_**dcname**_
+Though you can find field descriptions in the input file, here are detailed explanations for each of the fields.
+
+### EDB_Yum_Repo_Username and EDB_Yum_Repo_Password
+
+This is a mandatory field if you have selected enterprise postgres(epas10,epas11,epas12) as your DB engine. Optional field if you have selected postgres (pg10,pg11,pg12) as your DB engine.
+
+### dcname
+
 This is the name of the datacenter in vmware vsphere.  
 
-_**ssh_password**_
+### ssh_password
+
 This is a mandatory field. Provide password for the ssh_user.
 
-_**ssh_user**_
-This is the optional ssh user name you can provide who will login and configure the EFM cluster. Please note this user must log in with the key pair provided in the ssh_key_path field. 
-By default, it is a centos user.
+### ssh_user
 
-_**dbengine**_
+This is the ssh user name you can provide who will login and configure the DB cluster with replication. By default username is root however you can provide user name of your choice. Make sure this user has all the privileges.  
+
+### dbengine
+
 We are providing an option to select different DB engines and create a cluster with it. These DB engines are as follows.
-* For postgresql version 10                   ::   pg10
-* For postgresql version 11                   ::   pg11
-* For postgresql version 12                   ::   pg12
-* For Enterprise postgresql version 10  ::  epas10
-* For Enterprise postgresql version 11  ::  epas11
-* For Enterprise postgresql version 12  ::  epas12
 
-_**replication_password**_
+|   Name                                      |   DBengine 
+|  ---------                                  |  -----------------
+| For postgresql version 10                   |   pg10
+| For postgresql version 11                   |   pg11
+| For postgresql version 12                   |   pg12
+| For Enterprise postgresql version 10        |   epas10
+| For Enterprise postgresql version 11        |   epas11
+| For Enterprise postgresql version 12        |   epas12
+
+### replication_password
+
 We are creating 3 node clusters with replication set up among those. This field will set a replication password for replication role edbrepuser, which we are creating on your behalf and assigning the password of your choice.
 
-_**db_password**_
+### db_password
+
 This is a custom DB password for your dbuser. If you leave this field blank default password will be postgres.
 
-_**cpucore**_
+### cpucore
+
 Provide number of cpu core for your new vm.
 
-_**ramsize**_
+### ramsize
+
 Provide ramsize for your new vm.
-Once you edit a file and supplied mandatory fields save this file and exit from it.
 
-_**template_name**_
-Provide name of template create in vmware vsphere.This is base template with centos 7 ISO image and configured with at least one user.
 
-_**user**_
+### template_name
+
+Provide name of template created in vmware vsphere.This is base template with centos 7 ISO image and configured with at least one user.
+
+### user
+
 Provide username of vmware vsphere user.
 
-_**password**_
-Provide the password of vmware vsphere username
+### password
 
-_**vsphere_server**_
+Provide password of vmware vsphere username
+
+### vsphere_server
+
 Provide vmware vsphere server address or URL
 
+Once you edit a file and supplied mandatory fields save this file and exit from it.
+
 ## Deploy 
-Run the following command to start running terraform config file. Make sure you are in the same directory where the terraform input file is present
+
+Run following command to start running terraform config file. Make sure you are in the same directory where terraform input file is present
 
 **terraform init**
 
 **terraform apply**
 
+
 This will prompt you to enter yes. Type yes and hit enter. This will start the process of creating a cluster. If successful it will display IP’s of 3 node clusters.
 
 # SetUp EFM Cluster
+
 ## Introduction
+
 In this document, we will walk you through steps of setting up EFM on the cluster which was created earlier.
 
 ## Prerequisite
-The DB cluster for which EFM we are going to set must have been created using EDB terraform config file of the DB cluster setup with replication.
+
+The DB cluster for which EFM we are going to set must be created using EDB deployment scripts.
 
 ## Installation and configuration
-Download the terraform input file from the git repository. This will download the directory. Go inside that directory and open an input file in your favorite editor having .tf extension.
+
+Download the deployment scripts from the git repository. This will download the directory. Go inside EFM_Setup_VMWARE directory and open an input file in your favorite editor having .tf extension.
+
 Add the below fields in that file. You can read the description of those fields that are commented out.
+
 * EDB_Yum_Repo_Username
 * EDB_Yum_Repo_Password
 * ssh_password
-* ssh_user
-* dbengine
 * notification_email_address
 * efm_role_password
 * db_user
 
 Though you can find field descriptions in the input file, here are detailed explanations for each of the fields.
-_**EDB_Yum_Repo_Username and EDB_Yum_Repo_Password**_
+
+## EDB_Yum_Repo_Username and EDB_Yum_Repo_Password
+
 This is a mandatory field if you have selected Postgres(pg10,pg11,pg12) as your DB engine. Optional field if you have selected enterprisedb as your dbengine as this field already configured when you have created cluster previously.
 
-_**ssh_password**_
+## ssh_password
 This is a ssh_user password to connect vm.
 
-_**ssh_user**_
-This is the optional ssh user name you can provide who will login and configure the EFM cluster. By default it is centos. By default, it is a centos user.
+## notification_email_address
 
-_**dbengine**_
-This is a mandatory field you need to supply before running a terraform config file.
-
-_**notification_email_address**_
 Provide an email address where you will receive a notification related to your EFM cluster operation.
 
-_**efm_role_password**_
+## efm_role_password
+
 We are creating a separate DB role for EFM operation called edbefm and assigning permission to perform operations required in failover management. In this field, you need to provide a password for this role.
 
-_**db_user**_
+## db_user
+
 If you have created a custom DB user while creating the cluster you need to provide a name for that user. This field we require to create an EFM role as we need to fire create role query by connecting to DB.
 
 ## Deploy 
+
 Once you have supplied all these fields save input file and exit from it.
+
 Run the following command to start setting up EFM cluster
 
 **terraform init**
@@ -152,21 +186,27 @@ Run the following command to start setting up EFM cluster
 
 This will prompt you to confirm the creation of cluster. Type yes and hit enter to proceed. Once finished you can see resource created messages on your terminal. 
 
+
 # Create a PEM monitoring server
+
 ## Introduction
+
 Pem monitoring server is used to monitor DB servers. In this document, we will walk you through steps of creating PEM monitoring server
 
 ## Prerequisite
+
 * Terraform installed on your machine
 * Ansible installed on your machine.
 * Vmware vsphere access rights
 * Centos-7 Template created with GNOME configured
-* Subscription for EDB yum repository(If using EDB Postgres)
+* Subscription for EDB yum repository.
 
 ## Installation & Configuration
+
 Download the terraform input file from the git repository. The file will download in the folder. Go inside that folder and edit the file using your favorite editor. 
 
 Each field has its description commented out.
+
 * EDB_yumrepo_username
 * EDB_yumrepo_password
 * dcname
@@ -178,94 +218,114 @@ Each field has its description commented out.
 * user
 * password
 * vsphere_server
+* cpucore
+* ramsize
 
-_**EDB_Yum_Repo_Username and EDB_Yum_Repo_Password**_
+### EDB_Yum_Repo_Username and EDB_Yum_Repo_Password
+
 This is a mandatory field. You can register and create  
 
-_**dcname**_
+### dcname
+
 This is the name of the datacenter in vmware vsphere.  
 
-_**ssh_password**_
+### ssh_password
+
 This is a mandatory field. Provide password for the ssh_user.
 
-_**ssh_user**_
-This is the optional ssh user name you can provide who will login and configure the EFM cluster. Please note this user must log in with the key pair provided in the ssh_key_path field. 
-By default, it is a centos user.
+### ssh_user
 
-_**db_password**_
+This is the ssh user name you can provide who will login and configure the cluster. By default username is centos however you can provide user name of your choice. Make sure this user has all the privileges.  
+
+### db_password
+
 This is the PEM server backend DB password you need to supply. We will install Enterprise Postgresql version 11 as backend database to pemserver.
 
-_**template_name**_
-Provide the name of template create in vmware vsphere. This is base template with centos 7 ISO image and configured with at least one user.
+### template_name
 
-_**user**_
+Provide name of template create in vmware vsphere.This is base template with centos 7 ISO image and configured with at least one user.
+
+### user
+
 Provide username of vmware vsphere user.
 
-_**password**_
+### password
+
 Provide password of vmware vsphere username
 
-_**vsphere_server**_
+### vsphere_server
+
 Provide vmware vsphere server address or URL
 
 Once you fill all the details save this file and exit from it.
 
 ## Deploy 
-Run the following commands 
 
-**terraform init**
+Run terraform init and then terraform apply command
 
-**terraform apply**
+After this it will prompt you to enter yes. Type yes and hit enter. This will start the process of creating a cluster. If successful it will display IP of newly created server.
 
-After this, it will prompt you to enter yes. Type yes and hit enter. This will start the process of creating a cluster. If successful it will display IP of the newly created server.
+Access the PEM server
 
-## Access the PEM server
 https://<ip_address_of_PEM_host>:8443/pem
 
 Username: enterprisedb
-
 Password: The DB password you entered in db_password field
 
 # Register PEM Agent with PEM server
+
 ## Introduction
+
 To start monitoring DB servers created earlier with PEM monitoring servers we need to register an agent with it. This is pemagent. Following document will explain how we can register a pem agent with a pem server.
 
 ## Prerequisite
-* DB cluster created using terraform config file.
-* PEM server created with terraform config file.
+
+DB cluster created using EDB deployment scripts.
+PEM server created using EDB deployment scripts.
 
 ## Installation & Configuration
-Download terraform config file from git repo. This will download a folder where your terraform input file is present. Go inside this directory and open file with .tf extension with your favorite text editor.
+
+Download deployment scripts from git repo. This will download a folder where your terraform input file is present. Go inside PEM_Agent_VMWARE directory and open file with .tf extension in your favorite text editor.
 
 Add below fields in the input file.
+
 * EDB_Yum_Repo_Username
 * EDB_Yum_Repo_Password
 * ssh_user
 * ssh_passsord
-* dbengine
+* db_user
 * db_password
 * pem_web_ui_password.
 
-_**EDB_Yum_Repo_Username & EDB_Yum_Repo_Password**_
+### EDB_Yum_Repo_Username & EDB_Yum_Repo_Password
+
 This is EDB yum repository credentials you need to pass if you are using the community version of postgresql that is pg10, pg11, pg12
 
-_**ssh_user**_
+### ssh_user
+
 Provide ssh username who is going to perform this activity. 
 
-_**ssh_password**_
-This is password for ssh_user.
+### ssh_password
 
-_**dbengine**_
-This is the DB engine(pg10,pg11,pg12,eps10,epas11,epas12) of a remote server.
+This is a password for ssh_user.
 
-_**db_password**_
+### db_user
+
+This is a DB username. Provide DB username if you have changed from default username.
+
+### db_password
+
 This is the DB password of a remote server.
 
-_**pem_web_ui_password.**_
-This is a pem monitoring server DB password. Same we are using for login to UI of pem sever.
+### pem_web_ui_password.
+
+This is a pem monitoring server DB password. Same we are using for login to UI of pem server.
+
 Once you are done with editing the file save it and exit from it.
 
 ## Deploy 
-Run below command to start the process of registering pem agent with pem server
+
+Run below command to start process of registering pem agent with pem server
 
 **terraform init**
 
@@ -274,27 +334,32 @@ Run below command to start the process of registering pem agent with pem server
 This will prompt you to enter yes. Type yes and hit enter. This will start the process of registering a pem agent with the pem server and in last you will see a resource added message on the display.
 
 # Scale up the DB Cluster
+
 ## Introduction
-We are providing this option to expand your existing DB cluster. This option will not only expand DB cluster but also register newly-created instances with pem server and add it to EFM cluster.
-In addition, we are providing an option to create a mixed-mode replication type here. This means now you can add a new server in the existing cluster with synchronous mode. Please note select option synchronous only if your existing cluster is in asynchronous mode. 
+
+We are providing this option to expand your existing DB cluster. This option will not only expand DB cluster but also register newly created instances with pem server and add it to EFM cluster.
+In addition we are providing an option to create mixed mode replication type here. Which means now you can add a new server in the existing cluster with synchronous mode. Please note  select option synchronous only if your existing cluster is in asynchronous mode. 
 
 ## Prerequisite
-* DB Cluster set up using EDB terraform config file
-* PEM server created using EDB terraform config file
+
+* DB Cluster set up using EDB deployment scripts.
+* PEM server created using EDB deployment scripts.
+* EFM set up using EDB deployment scripts.
 * Vmware vsphere access rights
 * Centos-7 Template created with GNOME configured
 * Subscription for EDB yum repository(If using EDB Postgres)
 
 ## Installation & Configuration
-Download terraform input file from git repository. A folder will download having a terraform input file. Go inside this directory and open file with .tf extension with your favorite text editor.
 
-Add the below fields in the input file.
+Download deployment scripts from git repository. A folder will download having a terraform input file. Go inside Expand_DB_Cluster_VMWARE directory and open file with .tf extension in your favorite text editor.
+
+Add below fields in the input file.
+
 * EDB_yumrepo_username
 * EDB_yumrepo_password
 * dcname
 * ssh_user
 * ssh_password 
-* dbengine
 * replication_type
 * replication_password
 * db_user
@@ -309,68 +374,75 @@ Add the below fields in the input file.
 * password
 * vsphere_server
 
-_**dcname**_
+### dcname
+
 This is vmware vsphere datacenter name.
 
-_**ssh_user**_
+### ssh_user
+
 Provide ssh username who is going to perform this activity. 
 
-_**ssh_password**_
-This is password for ssh_user.
+### ssh_password
 
-_**dbengine**_
-We are providing an option to select different DB engines and create a cluster with it. These DB engines are as follows.
+This is a password for ssh_user.
 
-* For postgresql version 10                   ::   pg10
-* For postgresql version 11                   ::   pg11
-* For postgresql version 12                   ::   pg12
+### replicationpassword
 
-* For Enterprise postgresql version 10  ::  epas10
-* For Enterprise postgresql version 11  ::  epas11
-* For Enterprise postgresql version 12  ::  epas12
-
-_**replicationpassword**_
 We are creating 3 node clusters with replication set up among those. This field will set a replication password for replication role edbrepuser, which we are creating on your behalf and assigning the password of your choice.
 
-_**EDB_yumrepo_username**_
+### EDB_yumrepo_username
+
 If you have selected Enterprise PostgreSQL as your DB engine, you need to provide this field. 
 
-_**EDB_yumrepo_password**_
+### EDB_yumrepo_password
+
 This is a yum repo user password.
 
-_**replicationtype**_
-This field will ask you to select replication type, synchronous or asynchronous. By default, this is asynchronous which means if you leave this field blank cluster will create with asynchronous replication type.
+### replicationtype
 
-_**dbuser**_
+This field will ask you to select replication type, synchronous or asynchronous. Make sure if you have selected synchronous replication type in 3 node DB cluster set up leave this field blank.
+
+### dbuser
+
 If you decide to not use default DB username(for Postgresql its postgres and for Enterprise Postgresql its enterprisedb) you can provide the name of dbuser here. We will create a user from this field and assign default password postgres(which you can change later).
 
-_**notification_email_address**_
+### notification_email_address
+
 Provide an email address where you will receive a notification related to your EFM cluster operation.
 
-_**efm_role_password**_
-We are creating a separate DB role for EFM operation called edbefm and assigning permission to perform operation require in failover management. In this field, you need to provide password for this role.
+### efm_role_password
 
-_**dbpassword**_
+We are creating a separate DB role for EFM operation called edbefm and assigning permission to perform operations required in failover management. In this field, you need to provide a password for this role.
+
+### dbpassword
+
 This is the DB password of a remote server.
 
-_**pem_web_ui_password.**_
+### pem_web_ui_password.
+
 This is a pem monitoring server DB password. Same we are using for login to UI of pem sever.
 
-_**template_name**_
-Provide name of template create in vmware vsphere.This is base template with centos 7 ISO image and configured with at least one user.
+### template_name
 
-_**user**_
+Provide name of template created in vmware vsphere.This is base template with centos 7 ISO image and configured with at least one user.
+
+### user
+
 Provide username of vmware vsphere user.
 
-_**password**_
-Provide the password of VMWare vsphere username
+### password
 
-_**vsphere_server**_
-Provide VMWare vsphere server address or URL
+Provide password of vmware vsphere username
+
+### vsphere_server
+
+Provide vmware vsphere server address or URL
 
 ## Deploy 
+
 Once you are done with editing the file save it and exit from it.
-Run below command to start the process of registering pem agent with pem server
+
+Run below command to start process of registering pem agent with pem server
 
 **terraform init**
 
