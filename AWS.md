@@ -108,14 +108,14 @@ When you create VPC, you need to create subnets as well. You need to provide ID 
 ### dbengine
 
 We are providing an option to select different DB engines and create a cluster with it. These DB engines are as follows.
-
-For postgresql version 10                   ::   pg10
-For postgresql version 11                   ::   pg11
-For postgresql version 12                   ::   pg12
-
-For Enterprise postgresql version 10  ::  epas10
-For Enterprise postgresql version 11  ::  epas11
-For Enterprise postgresql version 12  ::  epas12
+|  Name                                 | DB engine  
+  -------                               | ----------
+| For postgresql version 10             |   pg10
+| For postgresql version 11             |   pg11
+| For postgresql version 12             |   pg12
+| For Enterprise postgresql version 10  |   epas10
+| For Enterprise postgresql version 11  |   epas11
+| For Enterprise postgresql version 12  |   epas12
 
 
 ### replication_password
@@ -181,11 +181,12 @@ You can attach following IAM permission to this role
 You can create a security group in advance and provide its ID here. With this field, we make sure you whitelist the IP of your choice and open ports required for your DB server. If you leave this field blank we will create a new security group on your behalf with the following rules.
 Please note if you are creating a custom security group please open below ports.
 
-Port                                IP-Range
-22                                    0.0.0.0/0
-5432                                0.0.0.0/0
-5444                                0.0.0.0/0
-7800-7900                       0.0.0.0/0
+| Port        |   IP-Range
+  ------------| ------------ 
+| 22          |    0.0.0.0/0
+| 5432        |    0.0.0.0/0
+| 5444        |    0.0.0.0/0
+| 7800-7900   |    0.0.0.0/0
 
 
 ### replication_type
@@ -218,6 +219,7 @@ This is an absolute path of terraform binary file you downloaded while installin
 Once you have done this run following command to run terraform config file
 
 **terraform init**
+
 **terraform apply**
 
 This will prompt you to enter a region where resources are going to be created. Please supply region-name. Make sure you are supplying the same region name where VPC created and provided in the terraform input config file.
@@ -277,6 +279,7 @@ Once you have supplied all these fields save input file and exit from it.
 Run the following command to start setting up EFM cluster
 
 **terraform init**
+
 **terraform apply**
 
 This will prompt you to confirm the creation of the cluster. Type yes and hit enter to proceed. Once finished you can see resource created messages on your terminal. 
@@ -338,11 +341,12 @@ You can create a security group in advance and provide its ID here. With this fi
 
 Please note if you are creating a custom security group please open below ports.
 
-Port                                IP-Range
-22                                    0.0.0.0/0
-5432                                0.0.0.0/0
-5444                                0.0.0.0/0
-8443                                0.0.0.0/0
+| Port                        | IP-Range
+| -----                       | --------------       
+|  22                         |   0.0.0.0/0
+| 5432                        |   0.0.0.0/0
+| 5444                        |   0.0.0.0/0
+| 8443                        |   0.0.0.0/0
 
 ### vpc_id
 
@@ -369,6 +373,7 @@ Once this complete you will see Pem server IP as an output displayed on your scr
 https://<ip_address_of_PEM_host>:8443/pem
 
 Username: enterprisedb
+
 Password: The DB password you entered in db_password field
 
 # Register PEM Agent with PEM server
@@ -417,6 +422,7 @@ Once you are done with editing the file save it and exit from it.
 Run below command to start process of registering pem agent with pem server
 
 **terraform init**
+
 **terraform apply**
 
 This will prompt you to enter yes. Type yes and hit enter. This will start the process of registering a pem agent with the pem server and in last you will see a resource added message on the display.
@@ -498,11 +504,12 @@ You can either attach the IAM role or provide access_key secret_key by logging i
 You can create a security group in advance and provide its ID here. With this field, we make sure you whitelist the IP of your choice and open ports required for your DB server. If you leave this field blank we will create a new security group on your behalf with the following rules.
 Please note if you are creating a custom security group please open below ports.
 
-Port                                IP-Range
-22                                    0.0.0.0/0
-5432                                0.0.0.0/0
-5444                                0.0.0.0/0
-7800-7900                       0.0.0.0/0
+| Port                    | IP-Range
+| -----                   | ------------   
+| 22                      |   0.0.0.0/0
+| 5432                    |   0.0.0.0/0
+| 5444                    |   0.0.0.0/0
+| 7800-7900               |   0.0.0.0/0
 
 ### replication_type
 
@@ -534,7 +541,10 @@ Once you are done with editing the file save it and exit from it.
 Run below command to start process of registering pem agent with pem server
 
 **terraform init**
+
 **terraform apply**
 
 This will prompt you to enter a region where resources are going to be created. Please supply region-name. Make sure you are supplying the same region name where VPC created and provided in the terraform input config file.
 This will again prompt you to enter yes to create the resource. Type yes and hit the enter key. This will start the process of creating and configuring the DB cluster.
+
+
