@@ -51,6 +51,9 @@ Each field has its description commented out. Please fill the input parameter.
 * user
 * password
 * vsphere_server
+* datastore
+* compute_cluster
+* network
 
 
 Though you can find field descriptions in the input file, here are detailed explanations for each of the fields.
@@ -116,6 +119,18 @@ Provide password of vmware vsphere username
 ### vsphere_server
 
 Provide vmware vsphere server address or URL
+
+### datastore
+
+Provide storage name in your datacenter
+
+### compute_cluster
+
+Provide a compute cluster name in your datacenter.
+
+## network
+
+Provide network name in your datacenter.
 
 Once you edit a file and supplied mandatory fields save this file and exit from it.
 
@@ -220,6 +235,9 @@ Each field has its description commented out.
 * vsphere_server
 * cpucore
 * ramsize
+* datastore
+* compute_cluster
+* network
 
 ### EDB_Yum_Repo_Username and EDB_Yum_Repo_Password
 
@@ -256,6 +274,18 @@ Provide password of vmware vsphere username
 ### vsphere_server
 
 Provide vmware vsphere server address or URL
+
+### datastore
+
+Provide storage name in your datacenter
+
+### compute_cluster
+
+Provide a compute cluster name in your datacenter.
+
+## network
+
+Provide network name in your datacenter.
 
 Once you fill all the details save this file and exit from it.
 
@@ -373,6 +403,9 @@ Add below fields in the input file.
 * user
 * password
 * vsphere_server
+* datastore
+* compute_cluster
+* network
 
 ### dcname
 
@@ -437,6 +470,18 @@ Provide password of vmware vsphere username
 ### vsphere_server
 
 Provide vmware vsphere server address or URL
+
+### datastore
+
+Provide storage name in your datacenter
+
+### compute_cluster
+
+Provide a compute cluster name in your datacenter.
+
+## network
+
+Provide network name in your datacenter.
 
 ## Deploy 
 
