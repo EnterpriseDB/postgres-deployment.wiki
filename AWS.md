@@ -2,7 +2,7 @@
 
 ## Introduction
 
-This document will take you through steps of creating and configuring the database cluster ( 3 nodes, 1 Master and 2 standby ) in your AWS account. It also provides scripts to deploy EDB tools like Failover Manager, Postgres Enterprise Manager, etc. We have used Terraform for the provisioning of the infrastructure and Ansible for configuration of EDB software on the provisioned nodes.
+This document will take you through steps of creating and configuring the database cluster ( 3 nodes, 1 Master and 2 standby ) in your AWS account. It also provides scripts to deploy EDB tools like [EDB Failover Manager](https://www.enterprisedb.com/edb-docs/d/edb-postgres-failover-manager/user-guides/user-guide/3.8/index.html) (EFM), [Postgres Enterprise Manager](https://www.enterprisedb.com/edb-docs/d/edb-postgres-enterprise-manager/installation-getting-started/administrators-guide/7.13/index.html) (PEM), etc. We have used Terraform for the provisioning of the infrastructure and Ansible for configuration of EDB software on the provisioned nodes.
 
 We have used centos7 as base AMI for the creation of an instance.
 
