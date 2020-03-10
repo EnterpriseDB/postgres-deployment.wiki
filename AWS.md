@@ -17,6 +17,7 @@ We have used centos7 as base AMI for the creation of an instance.
 * Subscription for EDB yum repository (If using EDB Postgres)
 * Optional IAM role created.
 * S3 bucket created for backup.
+* Subscription to centos 7 AMI on the AWS marketplace. (https://aws.amazon.com/marketplace/pp/Centosorg-CentOS-7-x8664-with-Updates-HVM/B00O7WM7QW)
 
 ## Install Terraform
 
@@ -37,6 +38,7 @@ Minimum permission for this IAM user as follows
 * Create EIP
 * Associate EIP
 * Release EIP
+* S3 object get and put permission.
 
 Additional permission (optional) to attach the IAM role to the ec2 instance. This IAM role we need in EFM. In case of failover, we will detach EIP from the master node and attach it to the new master node. 
 
