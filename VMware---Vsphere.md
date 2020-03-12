@@ -145,6 +145,58 @@ Run following command to start running terraform config file. Make sure you are 
 
 This will prompt you to enter yes. Type yes and hit enter. This will start the process of creating a cluster. If successful it will display IP’s of 3 node clusters.
 
+# Ansible Deployment for 3 Node Cluster.
+
+If you have the infrastructure ready and want to configure DB cluster with replication you can run Ansible playbooks and configure it.
+
+Below are the steps you can follow to configure it.
+
+Go to module directory EDB_SRSETUP_VMWARE/utilities/scripts. 
+
+Create hosts file with the following content.
+
+master_ip ansible_user=username  ansible_ssh_pass=password
+
+slave1_ip ansible_user=username  ansible_ssh_pass=password
+
+slave2_ip ansible_user=username  ansible_ssh_pass=password
+
+Replace username and password with your values.
+
+Use below command to run ansible-playbook. Make sure you are providing extra arguments. 
+
+ansible-playbook -i hosts setupsr.yml --extra-vars='USER= PASS= EPASDBUSER= PGDBUSER= ip1= ip2= ip3=  REPLICATION_USER_PASSWORD= DBPASSWORD= REPLICATION_TYPE= DB_ENGINE= MASTER= SLAVE1= SLAVE2=' 
+
+Where 
+
+USER is EDB yum repo user name(If using EDB Postgres)
+
+PASS is EDB yum repo user password
+
+EPASDBUSER is DB username for EDB Postgres(leave blank if using community Postgres)
+
+PGDBUSER is DB username for community Postgres(leave blank if using EDB Postgres)
+
+ip1 is internal IP of master server
+
+ip2 is internal IP of slave1
+
+ip3 is internal IP of slave2
+
+REPLICATION_USER_PASSWORD is replication user/role password.
+
+DBPASSWORD is DB password.
+
+REPLICATION_TYPE synchronous or asynchronous
+
+DB_ENGINE provide options like pg10 or pg11 or epas10 or epas12
+
+MASTER is master server IP
+
+SLAVE1 is slave1 server IP
+
+SLAVE2 is slave2 server IP
+
 # SetUp EFM Cluster
 
 ## Introduction
@@ -200,6 +252,48 @@ Run the following command to start setting up EFM cluster
 **terraform apply**
 
 This will prompt you to confirm the creation of cluster. Type yes and hit enter to proceed. Once finished you can see resource created messages on your terminal. 
+
+# Ansible Deployment for EFM set up.
+
+If you have the infrastructure ready and want to configure EFM, you can run Ansible playbooks and configure it.
+
+Below are the steps you can follow to configure it.
+
+Go to module directory EFM_Setup_VMWARE/utilities/scripts. 
+
+Create hosts file with following content.
+
+master_ip ansible_user=username  ansible_ssh_pass=password
+
+slave1_ip ansible_user=username  ansible_ssh_pass=password
+
+slave2_ip ansible_user=username  ansible_ssh_pass=password
+
+Replace username and password with your values.
+
+Use below command to run ansible-playbook. Make sure you are providing extra arguments. 
+
+ansible-playbook -i hosts setupefm.yml --extra-vars='DB_ENGINE= USER= PASS= MASTER= SLAVE1= SLAVE2= EFM_USER_PASSWORD= DBUSER= NOTIFICATION_EMAIL'
+
+Where
+
+DB_ENGINE provide options like pg10 or pg11 or epas10 or epas12 
+
+USER is yum repo user name 
+
+PASS is yum repo user password.
+
+DBUSER is DB username.
+
+EFM_USER_PASSWORD is password for EFM role.
+
+NOTIFICATION_EMAIL is email address for EFM notification.
+
+MASTER is master server IP.
+
+SLAVE1 is slave1 IP. 
+
+SLAVE2 is slave2 IP.
 
 
 # Create a PEM monitoring server
@@ -302,6 +396,35 @@ https://<ip_address_of_PEM_host>:8443/pem
 Username: enterprisedb
 Password: The DB password you entered in db_password field
 
+# Ansible Deployment for PEM monitoring server.
+
+If you have the infrastructure ready and want to configure that as PEM monitoring server, you can run Ansible playbooks and configure it.
+
+Below are the steps you can follow to configure it.
+
+Go to module directory EDB_PEM_SERVER_VMWARE/utilities/scripts. 
+
+Create hosts file with following content.
+
+pem_ip ansible_user=username  ansible_ssh_pass=password
+
+Replace username and password with your values.
+
+Use below command to run ansible-playbook. Make sure you are providing extra arguments. 
+
+ansible-playbook -i hosts pemserver.yml --extra-vars='USER= PASS= DB_PASSWORD= PEM_IP='
+
+Where
+
+USER is yum repo user name if DB_ENGINE is pg10,pg11,pg12.
+
+PASS is yum repo user password if DB_ENGINE is pg10,pg11,pg12.
+
+PEM_IP is IP of PEM server. 
+
+DB_PASSWORD is password for PEM server local DB
+
+
 # Register PEM Agent with PEM server
 
 ## Introduction
@@ -362,6 +485,45 @@ Run below command to start process of registering pem agent with pem server
 **terraform apply**
 
 This will prompt you to enter yes. Type yes and hit enter. This will start the process of registering a pem agent with the pem server and in last you will see a resource added message on the display.
+
+# Ansible Deployment for PEM Agent.
+
+If you have the infrastructure ready and want to configure PEM agent, you can run Ansible playbooks and configure it.
+
+Below are the steps you can follow to configure it.
+
+Go to module directory EDB_PEM_AGENT_VMWARE/utilities/scripts. 
+
+Create hosts file with following content.
+
+master_ip ansible_user=username  ansible_ssh_pass=password
+
+slave1_ip ansible_user=username  ansible_ssh_pass=password
+
+slave2_ip ansible_user=username  ansible_ssh_pass=password
+
+Use below command to run ansible-playbook. Make sure you are providing extra arguments. 
+ 
+ansible-playbook -i hosts installpemagent.yml --extra-vars='DB_ENGINE= USER= PASS= PEM_IP= DBPASSWORD= PEM_WEB_PASSWORD= EPASDBUSER= PGDBUSER='
+
+Where
+
+DB_ENGINE provide options like pg10 or pg11 or epas10 or epas12 
+
+USER is yum repo user name if DB_ENGINE is pg10,pg11,pg12.
+
+PASS is yum repo user password if DB_ENGINE is pg10,pg11,pg12.
+
+EPASDBUSER is DB username for EDB Postgres(leave blank if using community Postgres)
+
+PGDBUSER is DB username for community Postgres(leave blank if using EDB Postgres)
+
+DBPASSWORD is DB password 
+
+PEM_WEB_PASSWORD PEM server DB password.
+
+PEM_IP is IP of PEM server. 
+
 
 # Scale up the DB Cluster
 
@@ -494,3 +656,75 @@ Run below command to start process of registering pem agent with pem server
 **terraform apply**
 
 This will prompt you to enter yes to create the resource. Type yes and hit the enter key. This will start the process of creating and configuring the DB cluster.
+
+# Ansible Deployment to Scale existing cluster.
+
+If you have the infrastructure ready and want to scale it, you can run Ansible playbooks and configure it.
+
+Below are the steps you can follow to configure it.
+
+Go to module directory EDB_ADD_REPLICA_VMWARE/utilities/scripts. 
+
+Create hosts file with following content.
+
+master_ip ansible_user=username  ansible_ssh_pass=password
+
+slave1_ip ansible_user=username  ansible_ssh_pass=password
+
+slave2_ip ansible_user=username  ansible_ssh_pass=password
+
+slave3_ip ansible_user=username  ansible_ssh_pass=password
+
+Replace username and password with your values
+
+Use below command to run ansible-playbook. Make sure you are providing extra arguments. 
+
+ansible-playbook -i hosts expandcluster.yml --extra-vars='DB_ENGINE= USER= PASS= PGDBUSER= EPASDBUSER= NEWSLAVE= REPLICATION_USER_PASSWORD= REPLICATION_TYPE= ip1= ip2= ip3= selfip= NOTIFICATION_EMAIL= SLAVE1= SLAVE2= DBPASSWORD= PEM_IP= PEM_WEB_PASSWORD='
+
+Where
+
+DB_ENGINE provide options like pg10 or pg11 or epas10 or epas12 
+
+USER is yum repo user name 
+
+PASS is yum repo user password.
+
+EPASDBUSER is DB username for EDB postgres(leave blank if using community postgres)
+
+PGDBUSER is DB username for community postgres(leave blank if using EDB postgres)
+
+ip1 is internal IP of master server
+
+ip2 is internal IP of slave1
+
+ip3 is internal IP of slave2
+
+REPLICATION_USER_PASSWORD is replication user/role password.
+
+DBPASSWORD is DB password.
+
+REPLICATION_TYPE synchronous or asynchronous
+
+DB_ENGINE provide options like pg10 or pg11 or epas10 or epas12
+
+MASTER is master server public IP
+
+SLAVE1 is slave1 server public IP
+
+SLAVE2 is slave2 server public IP
+
+EFM_USER_PASSWORD is password for EFM role.
+
+NOTIFICATION_EMAIL is email address for EFM notification.
+
+NEWSLAVE is public IP of new server
+
+selfip is internal IP of new server.
+
+NOTIFICATION_EMAIL is email address for EFM notification.
+
+DBPASSWORD is DB password 
+
+PEM_WEB_PASSWORD PEM server DB password.
+
+PEM_IP is IP of PEM server. 
