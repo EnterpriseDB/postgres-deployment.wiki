@@ -12,4 +12,4 @@ At present, the scripts are available for 2 providers AWS and VMware(vsphere). W
 
 [VMware Vsphere](https://github.com/EnterpriseDB/postgres-deployment/wiki/VMware---Vsphere)
 
-Terraform is used to stand up virtual machines or cloud instances, and then we hand over the reins to Ansible to finish up the configuration of the Postgres database and tools like Failover Manager for high availability and fault tolerance and Postgres Enterprise Manager for monitoring the Postgres cluster.
+Terraform is used to stand up virtual machines or cloud instances, and then we hand over the reins to Ansible to finish up the configuration of the Postgres database and tools like [Failover Manage](https://www.enterprisedb.com/enterprise-postgres/edb-postgres-failover-manager)r for high availability and fault tolerance and [Postgres Enterprise Manager](https://www.enterprisedb.com/enterprise-postgres/edb-postgres-enterprise-manager-pem) for monitoring the Postgres cluster.
