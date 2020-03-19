@@ -240,49 +240,49 @@ Go to module directory EDB_SR_SETUP/utilities/scripts.
 
 Create hosts file with following content.
 
-master_public_ip ansible_user=username  ansible_ssh_private_key_file=path to file
+**master_public_ip ansible_user=<username>  ansible_ssh_private_key_file=<path to file>**
 
-slave1_public_ip ansible_user=username  ansible_ssh_private_key_file=path to file
+**slave1_public_ip ansible_user=<username>  ansible_ssh_private_key_file=<path to file>**
 
-slave2_public_ip ansible_user=username  ansible_ssh_private_key_file=path to file
+**slave2_public_ip ansible_user=<username>  ansible_ssh_private_key_file=<path to file>**
 
 Replace username and path to file with your values.
 
 Use below command to run ansible playbook. Make sure you are providing extra arguments. 
 
-ansible-playbook -i hosts setupsr.yml --extra-vars='USER= PASS= EPASDBUSER= PGDBUSER= ip1= ip2= ip3= S3BUCKET= REPLICATION_USER_PASSWORD= DBPASSWORD= REPLICATION_TYPE= DB_ENGINE= MASTER= SLAVE1= SLAVE2=' 
+**ansible-playbook -i hosts setupsr.yml --extra-vars='USER= PASS= EPASDBUSER= PGDBUSER= ip1= ip2= ip3= S3BUCKET= REPLICATION_USER_PASSWORD= DBPASSWORD= REPLICATION_TYPE= DB_ENGINE= MASTER= SLAVE1= SLAVE2='** 
 
 Where 
 
-USER is EDB yum repo user name(If using EDB postgres)
+* USER is EDB yum repo user name(If using EDB postgres)
 
-PASS is EDB yum repo user password
+* PASS is EDB yum repo user password
 
-EPASDBUSER is DB username for EDB postgres(leave blank if using community postgres)
+* EPASDBUSER is DB username for EDB postgres(leave blank if using community postgres)
 
-PGDBUSER is DB username for community postgres(leave blank if using EDB postgres)
+* PGDBUSER is DB username for community postgres(leave blank if using EDB postgres)
 
-ip1 is internal IP of master server
+* ip1 is internal IP of master server
 
-ip2 is internal IP of slave1
+* ip2 is internal IP of slave1
 
-ip3 is internal IP of slave2
+* ip3 is internal IP of slave2
 
-S3BUCKET is S3 bucketname followed by foldername(Eg. bucketname/folder name)
+* S3BUCKET is S3 bucketname followed by foldername(Eg. bucketname/folder name)
 
-REPLICATION_USER_PASSWORD is replication user/role password.
+* REPLICATION_USER_PASSWORD is replication user/role password.
 
-DBPASSWORD is DB password.
+* DBPASSWORD is DB password.
 
-REPLICATION_TYPE synchronous or asynchronous
+* REPLICATION_TYPE synchronous or asynchronous
 
-DB_ENGINE provide options like pg10 or pg11 or epas10 or epas12
+* DB_ENGINE provide options like pg10 or pg11 or epas10 or epas12
 
-MASTER is master server public IP
+* MASTER is master server public IP
 
-SLAVE1 is slave1 server public IP
+* SLAVE1 is slave1 server public IP
 
-SLAVE2 is slave2 server public IP
+* SLAVE2 is slave2 server public IP
 
 # SetUp EFM Cluster
 
