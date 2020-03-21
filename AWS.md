@@ -350,47 +350,47 @@ Go to module directory EFM_Setup_AWS/utilities/scripts.
 
 Create hosts file with following content.
 
-master_public_ip ansible_user=username  ansible_ssh_private_key_file=path to file
+**master_public_ip ansible_user=<username>  ansible_ssh_private_key_file=<path to file>**
 
-slave1_public_ip ansible_user=username  ansible_ssh_private_key_file=path to file
+**slave1_public_ip ansible_user=<username>  ansible_ssh_private_key_file=<path to file>**
 
-slave2_public_ip ansible_user=username  ansible_ssh_private_key_file=path to file
+**slave2_public_ip ansible_user=<username>  ansible_ssh_private_key_file=<path to file>**
 
 Replace username and path to file with your values.
 
 Use below command to run ansible playbook. Make sure you are providing extra arguments. 
 
-ansible-playbook - hosts setupefm.yml --extra-vars='DB_ENGINE= USER= PASS= DBUSER= EFM_USER_PASSWORD= MASTER= SLAVE1= SLAVE2= ip1= ip2= ip3= NOTIFICATION_EMAIL= REGION_NAME= S3BUCKET='
+**ansible-playbook - hosts setupefm.yml --extra-vars='DB_ENGINE= USER= PASS= DBUSER= EFM_USER_PASSWORD= MASTER= SLAVE1= SLAVE2= ip1= ip2= ip3= NOTIFICATION_EMAIL= REGION_NAME= S3BUCKET='**
 
 Where
 
-DB_ENGINE provide options like pg10 or pg11 or epas10 or epas12 
+* DB_ENGINE provide options like pg10 or pg11 or epas10 or epas12 
 
-USER is yum repo user name 
+* USER is yum repo user name 
 
-PASS is yum repo user password.
+* PASS is yum repo user password.
 
-DBUSER is DB username.
+* DBUSER is DB username.
 
-EFM_USER_PASSWORD is password for EFM role.
+* EFM_USER_PASSWORD is password for EFM role.
 
-MASTER is master server public IP.
+* MASTER is master server public IP.
 
-SLAVE1 is slave1 public IP. 
+* SLAVE1 is slave1 public IP. 
 
-SLAVE2 is slave2 public IP 
+* SLAVE2 is slave2 public IP 
 
-ip1 is master server internal IP. 
+* ip1 is master server internal IP. 
 
-ip2 is slave1 server internal IP.
+* ip2 is slave1 server internal IP.
 
-ip3 is slave2 server internal IP.
+* ip3 is slave2 server internal IP.
 
-NOTIFICATION_EMAIL is email address for EFM notification.
+* NOTIFICATION_EMAIL is email address for EFM notification.
 
-REGION_NAME is AWS region code.
+* REGION_NAME is AWS region code.
 
-S3BUCKET is S3 bucketname followed by foldername(Eg. bucketname/folder name)
+* S3BUCKET is S3 bucketname followed by foldername(Eg. bucketname/folder name)
 
 
 # Create a PEM monitoring server
@@ -495,23 +495,23 @@ Go to module directory EDB_PEM_Server/utilities/scripts.
 
 Create hosts file with following content.
 
-pem_public_ip ansible_user=username  ansible_ssh_private_key_file=path to file
+**pem_public_ip ansible_user=<username>  ansible_ssh_private_key_file=<path to file>**
 
 Replace username and path to file with your values.
 
 Use below command to run ansible playbook. Make sure you are providing extra arguments. 
 
-ansible-playbook -i hosts pemserver.yml --extra-vars='USER= PASS= DB_PASSWORD= PEM_IP='
+**ansible-playbook -i hosts pemserver.yml --extra-vars='USER= PASS= DB_PASSWORD= PEM_IP='**
 
 Where
 
-USER is yum repo user name if DB_ENGINE is pg10,pg11,pg12.
+* USER is yum repo user name if DB_ENGINE is pg10,pg11,pg12.
 
-PASS is yum repo user password if DB_ENGINE is pg10,pg11,pg12.
+* PASS is yum repo user password if DB_ENGINE is pg10,pg11,pg12.
 
-PEM_IP is IP of PEM server. 
+* PEM_IP is IP of PEM server. 
 
-DB_PASSWORD is password for PEM server local DB
+* DB_PASSWORD is password for PEM server local DB
 
 
 # Register PEM Agent with PEM server
@@ -575,33 +575,33 @@ Go to module directory EDB_PEM_AGENT/utilities/scripts.
 
 Create hosts file with following content.
 
-master_public_ip ansible_user=username  ansible_ssh_private_key_file=path to file
+**master_public_ip ansible_user=<username>  ansible_ssh_private_key_file=<path to file>**
 
-slave1_public_ip ansible_user=username  ansible_ssh_private_key_file=path to file
+**slave1_public_ip ansible_user=<username> ansible_ssh_private_key_file=<path to file>**
 
-slave2_public_ip ansible_user=username  ansible_ssh_private_key_file=path to file 
+**slave2_public_ip ansible_user=<username> ansible_ssh_private_key_file=<path to file>** 
 
 Use below command to run ansible-playbook. Make sure you are providing extra arguments. 
  
-ansible-playbook -i hosts installpemagent.yml --extra-vars='DB_ENGINE= USER= PASS= PEM_IP= DBPASSWORD= PEM_WEB_PASSWORD= EPASDBUSER= PGDBUSER='
+**ansible-playbook -i hosts installpemagent.yml --extra-vars='DB_ENGINE= USER= PASS= PEM_IP= DBPASSWORD= PEM_WEB_PASSWORD= EPASDBUSER= PGDBUSER='**
 
 Where
 
-DB_ENGINE provide options like pg10 or pg11 or epas10 or epas12 
+* DB_ENGINE provide options like pg10 or pg11 or epas10 or epas12 
 
-USER is yum repo user name if DB_ENGINE is pg10,pg11,pg12.
+* USER is yum repo user name if DB_ENGINE is pg10,pg11,pg12.
 
-PASS is yum repo user password if DB_ENGINE is pg10,pg11,pg12.
+* PASS is yum repo user password if DB_ENGINE is pg10,pg11,pg12.
 
-EPASDBUSER is DB username for EDB Postgres(leave blank if using community Postgres)
+* EPASDBUSER is DB username for EDB Postgres(leave blank if using community Postgres)
 
-PGDBUSER is DB username for community Postgres(leave blank if using EDB Postgres)
+* PGDBUSER is DB username for community Postgres(leave blank if using EDB Postgres)
 
-DBPASSWORD is DB password 
+* DBPASSWORD is DB password 
 
-PEM_WEB_PASSWORD PEM server DB password.
+* PEM_WEB_PASSWORD PEM server DB password.
 
-PEM_IP is IP of PEM server. 
+* PEM_IP is IP of PEM server. 
 
 
 # Scale the DB Cluster
@@ -734,61 +734,61 @@ Go to module directory EDB_ADD_REPLICA_VMWARE/utilities/scripts.
 
 Create hosts file with the following content.
 
-master_ip ansible_user=username  ansible_ssh_pass=path to file
-slave1_ip ansible_user=username  ansible_ssh_pass=path to file
-slave2_ip ansible_user=username  ansible_ssh_pass=path to file
-slave3_ip ansible_user=username  ansible_ssh_pass=path to file
+**master_ip ansible_user=<username>  ansible_ssh_pass=<path to file>**
+**slave1_ip ansible_user=<username>  ansible_ssh_pass=<path to file>**
+**slave2_ip ansible_user=<username>  ansible_ssh_pass=<path to file>**
+**slave3_ip ansible_user=<username>  ansible_ssh_pass=<path to file>**
 
 Replace username and path to file with your values.
 
 Use below command to run ansible-playbook. Make sure you are providing extra arguments. 
 
-ansible-playbook -i hosts expandcluster.yml --extra-vars='DB_ENGINE= USER= PASS= PGDBUSER= EPASDBUSER= NEWSLAVE= REPLICATION_USER_PASSWORD= REPLICATION_TYPE= ip1= ip2= ip3= selfip= NOTIFICATION_EMAIL= SLAVE1= SLAVE2= DBPASSWORD= PEM_IP= PEM_WEB_PASSWORD='
+**ansible-playbook -i hosts expandcluster.yml --extra-vars='DB_ENGINE= USER= PASS= PGDBUSER= EPASDBUSER= NEWSLAVE= REPLICATION_USER_PASSWORD= REPLICATION_TYPE= ip1= ip2= ip3= selfip= NOTIFICATION_EMAIL= SLAVE1= SLAVE2= DBPASSWORD= PEM_IP= PEM_WEB_PASSWORD='**
 
 Where
 
-DB_ENGINE provide options like pg10 or pg11 or epas10 or epas12 
+* DB_ENGINE provide options like pg10 or pg11 or epas10 or epas12 
 
-USER is yum repo user name 
+* USER is yum repo user name 
 
-PASS is yum repo user password.
+* PASS is yum repo user password.
 
-EPASDBUSER is DB username for EDB postgres(leave blank if using community postgres)
+* EPASDBUSER is DB username for EDB postgres(leave blank if using community postgres)
 
-PGDBUSER is DB username for community postgres(leave blank if using EDB postgres)
+* PGDBUSER is DB username for community postgres(leave blank if using EDB postgres)
 
-ip1 is internal IP of master server
+* ip1 is internal IP of master server
 
-ip2 is internal IP of slave1
+* ip2 is internal IP of slave1
 
-ip3 is internal IP of slave2
+* ip3 is internal IP of slave2
 
-REPLICATION_USER_PASSWORD is replication user/role password.
+* REPLICATION_USER_PASSWORD is replication user/role password.
 
-DBPASSWORD is DB password.
+* DBPASSWORD is DB password.
 
-REPLICATION_TYPE synchronous or asynchronous
+* REPLICATION_TYPE synchronous or asynchronous
 
-DB_ENGINE provide options like pg10 or pg11 or epas10 or epas12
+* DB_ENGINE provide options like pg10 or pg11 or epas10 or epas12
 
-MASTER is master server public IP
+* MASTER is master server public IP
 
-SLAVE1 is slave1 server public IP
+* SLAVE1 is slave1 server public IP
 
-SLAVE2 is slave2 server public IP
+* SLAVE2 is slave2 server public IP
 
-EFM_USER_PASSWORD is password for EFM role.
+* EFM_USER_PASSWORD is password for EFM role.
 
-NOTIFICATION_EMAIL is email address for EFM notification.
+* NOTIFICATION_EMAIL is email address for EFM notification.
 
-NEWSLAVE is public IP of new server
+* NEWSLAVE is public IP of new server
 
-selfip is internal IP of new server.
+* selfip is internal IP of new server.
 
-NOTIFICATION_EMAIL is email address for EFM notification.
+* NOTIFICATION_EMAIL is email address for EFM notification.
 
-DBPASSWORD is DB password 
+* DBPASSWORD is DB password 
 
-PEM_WEB_PASSWORD PEM server DB password.
+* PEM_WEB_PASSWORD PEM server DB password.
 
-PEM_IP is IP of PEM server. 
+* PEM_IP is IP of PEM server. 
