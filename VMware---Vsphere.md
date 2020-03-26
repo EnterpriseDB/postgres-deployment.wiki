@@ -728,3 +728,120 @@ Where
 * PEM_WEB_PASSWORD PEM server DB password.
 
 * PEM_IP is IP of PEM server. 
+
+# BART_VMWARE
+
+## Introduction:
+
+EDB backup and recovery tool(BART) helps users to have separate backup servers for their DB servers. This can serve as DR for your DB backup. In this document, we will walk you through steps of creating a BART server using a deployment script for Vmware Vsphere providers.
+
+Note: As Bart needed passwordless authentication between bart and DB server we have handled it in terraform. SSH user on remote server is ‘enterprisedb’ if DB engine is enterprised postgres and ‘postgres’.
+
+
+## Prerequisites:
+
+* DB server created using deployment script DB_Cluster_VMWARE
+* Vmware vsphere access rights
+* Centos-7 Template created with GNOME configured
+* Subscription for EDB yum repository(If using EDB Postgres)
+
+
+## Installation & Configuration
+
+Download deployment scripts from git repository. A folder will download having a terraform input file. Go inside Expand_DB_Cluster_VMWARE directory and open file with .tf extension in your favorite text editor.
+
+Add below fields in the input file.
+
+* EDB_yumrepo_username
+* EDB_yumrepo_password
+* dcname
+* ssh_user
+* ssh_password
+* cpucore
+* ramsize
+* template_name
+* datastore
+* compute_cluster
+* network
+* db_user
+* db_password
+* retention_period
+* size
+
+Description of all the above input parameters given in the input file. Here are the detailed description.
+
+
+### EDB_yumrepo_username
+
+If you have selected Enterprise PostgreSQL as your DB engine, you need to provide this field. 
+
+### EDB_yumrepo_password
+
+This is a yum repo user password.
+
+### dcname
+
+This is vmware vsphere datacenter name.
+
+### ssh_user
+
+Provide ssh username who is going to perform this activity. 
+
+### ssh_password
+
+This is a password for ssh_user.
+
+### cpucore
+
+Provide cpucore for your vm. This is default to 2 core if you leave blank
+
+### ramsize
+
+Provide ram size for your vm. This is default to 1024 MB.
+
+### template_name
+
+This is the name of the base centos 7 image you configured and created.
+
+### datastore
+
+Provide name of datastore of your vmware vsphere account
+
+### compute_cluster
+
+Provide name of compute cluster of your vmware vsphere account
+
+### network
+
+Provide name of network of your vmware vsphere account.
+
+### db_user
+
+Provide DB user name of remote DB server whoes back up we are going to store in bart server.
+
+### db_password
+
+Provide DB password of remote DB server whoes back up we are going to store in bart server.
+
+### retention_period
+
+Provide retention period of back up we are going to store on BART server. Backup older than this period will delete from backup server.
+
+### size
+Provide name of additional disk attached to Bart server. On this volume back up will be stored. This volume should be large enough to store DB backup.
+
+## Deploy 
+
+Once you are done with editing the file save it and exit from it.
+
+Run below command to start process of registering pem agent with pem server
+
+### terraform init
+
+### terraform apply
+
+This will prompt you to enter yes to create the resource. Type yes and hit the enter key. This will start the process of creating and configuring the BART server.
+
+BART servers need to take backup of clusters frequently. With this deployment we have added two schedule jobs for back up. One job will take full backup every sunday at 00 hour 05 min.
+
+Another job will take incremental backup daily at 00 hour 45 min. You can always modify this timing by logging on to BART server.
