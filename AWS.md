@@ -792,3 +792,111 @@ Where
 * PEM_WEB_PASSWORD PEM server DB password.
 
 * PEM_IP is IP of PEM server. 
+
+
+
+# BART_AWS
+
+## Introduction:
+
+EDB backup and recovery tool(BART) helps users to have separate backup servers for their DB servers. This can serve as DR for your DB backup. In this document we will walk you through steps of creating a BART server using a deployment script for AWS providers.
+
+Note: As Bart needed passwordless authentication between bart and DB server we have handled it in terraform. SSH user on remote server is ‘enterprisedb’ if DB engine is enterprised postgres and ‘postgres’.
+
+## Prerequisites:
+
+* DB server created using deployment script DB_Cluster_AWS
+* VPC already created.
+* Key pair created.
+* Subnet created in the VPC.
+* Subscription to EDB yum repository.
+* Terraform installed on your machine
+* Ansible installed on your machine.
+
+##Installation and configuration:
+
+Download deployment scripts from the git repository. The file will download in the folder. Go inside the BART_AWS folder and edit the file edb_bart_input.tf using your favorite editor. 
+
+The file opened has the following input parameters. Each input field has their description commented out.
+
+* EDB_yumrepo_username
+* EDB_yumrepo_password
+* vpc_id
+* subnet_id 
+* instance_type
+* custom_security_group_id
+* ssh_keypair
+* ssh_key_path 
+* db_user
+* db_password
+* retention_period
+* size
+
+Description of all the above input parameters given in input file. Here are the detailed description.
+
+
+### EDB_yumrepo_username
+
+If you have selected Enterprise PostgreSQL as your DB engine, you need to provide this field. 
+
+### EDB_yumrepo_password
+
+This is a yum repo user password.
+
+### Instance_type
+
+AWS gives us the option to select machine type as per your requirements. There are a wide range of instance types you can select and provide in terraform config file. Terraform will create an instance of that type.
+For example: t2.micro, m4.xlarge etc
+
+### custom_security_group_id
+
+You can create a security group in advance and provide its ID here. With this field, we make sure you whitelist the IP of your choice and open ports require for your DB server. If you leave this field blank we will create a new security group on your behalf with the following rules.
+Please note if you are creating a custom security group please open below ports.
+
+|Port      |       IP-Range|
+|------    |     ----------|
+|22        |      0.0.0.0/0|
+
+
+### subnet_id
+When you create VPC, you need to create subnets as well. You need to provide ID of those subnets here. For example subnet-20bdsj06b 
+
+### vpc_id
+This is the AWS VPC ID you have to provide. Terraform will create a resource in this VPC only.  
+
+
+### db_password
+This is the DB password of a remote server whose backup we are storing on the bart server.
+
+### db_user
+
+This is DB username of a remote server whose backup we are storing on the bart server.
+
+### ssh_keypair
+When you create a key pair in aws, you have to provide the name to that key pair, the same name you have to provide in this field.
+
+### ssh_key_path
+This is an absolute path of your key pair ended with .pem. Please make sure you changed permission of this file to either 0400 or 0600 using command chmod 0400 filename.pem
+
+### retention_period.
+
+This is the duration where your back will retain on the bart server. The old backup will delete depending on this retention period.
+
+### size
+
+This is size of additional volume for bart server. Remote server backup are going to store on this volume. Provide size double of your DB cluster data size. This size is in GB so if your DB cluster size is 1TB provde size = 1024.
+
+## Deploy
+ 
+Run below command to start process of registering pem agent with pem server
+
+### terraform init
+### terraform apply
+
+This will prompt you to enter a region where resources are going to be created. Please supply region-name. Make sure you are supplying the same region name where VPC created and provided in the terraform input config file.
+This will again prompt you to enter yes to create the resource. Type yes and hit the enter key. This will start the process of creating and configuring the DB cluster.
+
+BART server need to take backup of clusters frequently. With this deployment we have added two schedule jobs for 
+back up. One job will take full backup every sunday at 00 hour 05 min.
+
+Another job will take incremental backup daily at 00 hour 45 min. You can always modify this timing by logging on to BART server.
