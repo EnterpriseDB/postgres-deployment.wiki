@@ -86,6 +86,7 @@ Along with these mandatory fields, there are optional fields that are as follows
 * replication_type
 * db_user
 * db_password
+* cluster_name
 
 Terraform config file downloaded has a description of these fields.  Here we are providing a more detailed explanation of these fields.
 
@@ -202,6 +203,10 @@ If you decide to not use default DB username(for Postgresql its postgres and for
 ### db_password
 
 This is a custom DB password for your dbuser. If you leave this field blank default password will be postgres.
+
+### cluster_name
+
+This is an optional field for tagging your resource. You can leave this field blank and we will use default dbengine value as a tag name.
 
 ## Deploy 
 
