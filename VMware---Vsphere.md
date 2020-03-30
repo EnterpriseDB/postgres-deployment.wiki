@@ -54,7 +54,7 @@ Each field has its description commented out. Please fill the input parameter.
 * datastore
 * compute_cluster
 * network
-
+* cluster_name
 
 Though you can find field descriptions in the input file, here are detailed explanations for each of the fields.
 
@@ -133,6 +133,11 @@ Provide a compute cluster name in your datacenter.
 Provide network name in your datacenter.
 
 Once you edit a file and supplied mandatory fields save this file and exit from it.
+
+### cluster_name
+
+This is an optional field for tagging your resources. You can leave this field blank and we will use default dbengine value as a tag name.
+
 
 ## Deploy 
 
