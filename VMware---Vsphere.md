@@ -850,3 +850,203 @@ This will prompt you to enter yes to create the resource. Type yes and hit the e
 BART servers need to take backup of clusters frequently. With this deployment we have added two schedule jobs for back up. One job will take full backup every sunday at 00 hour 05 min.
 
 Another job will take incremental backup daily at 00 hour 45 min. You can always modify this timing by logging on to BART server.
+
+
+# EDB TOOLS
+
+## Introduction.
+
+In this deployment script we are providing you option to use EDB tool together. This includes 3 node DB cluster, EFM setup, PEM monitoring server, Pem agent, BART server. We have used the latest version for all these tools so you can deploy it together in one go.
+
+We have used centos7 as base template for the creation of vm. 
+
+## Prerequisite:
+
+* Terraform installed on your machine
+* Ansible installed on your machine.
+* Vmware vsphere access information and rights
+* Centos-7 Template created with GNOME configured
+* Subscription for EDB yum repository.
+* sshpass installed on your machine
+*            (Mac - sshpass -  brew install https://raw.githubusercontent.com/kadwanev/bigboybrew/master/Library/Formula/sshpass.rb)
+
+## Install Terraform:
+
+You can install terraform by following instructions [here](https://www.terraform.io/downloads.html). We have have tested with terraform version 0.12.18 
+
+## Install Ansible:
+You can install Ansible by following instruction [here](https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html)
+
+## Subscription for EDB yum repository:
+
+You need EDB yum repository credentials to download software. This you have to provide in a terraform input file.
+
+## Installation and configuration:
+
+Download deployment scripts from the git repository. The file will download in the folder. Go inside EDB_Tools_VMWARE folder and edit the file having .tf extension using your favorite editor. 
+
+Each field has its description commented out. Please fill the input parameter.
+
+* EDB_yumrepo_username
+* EDB_yumrepo_password
+* dcname
+* ssh_user
+* ssh_password
+* replication_type
+* replication_password
+* db_user
+* db_password
+* cpucore
+* ramsize
+* template_name
+* user
+* password
+* vsphere_server
+* datastore
+* compute_cluster
+* network
+* cluster_name
+* cpucore_pem
+* ramsize_pem
+* db_password_pem
+* cpucore_bart
+* ramsize_bart
+* retention_period
+* size 
+* efm_role_password
+* notification_email_address
+
+Though you can find field descriptions in the input file, here are detailed explanations for each of the fields.
+
+### EDB_Yum_Repo_Username and EDB_Yum_Repo_Password
+
+This is a mandatory field if you have selected enterprise Postgres(epas10,epas11,epas12) as your DB engine. Optional field if you have selected Postgres (pg10,pg11,pg12) as your DB engine.
+
+### dcname
+
+This is the name of the datacenter in VMWare vsphere.  
+
+### ssh_password
+
+This is a mandatory field. Provide password for the ssh_user.
+
+### ssh_user
+
+This is the ssh user name you can provide who will login and configure the DB cluster with replication. By default username is root however you can provide user name of your choice. Make sure this user has all the privileges.  
+
+
+### replication_password
+
+We are creating 3 node clusters with replication set up among those. This field will set a replication password for replication role edbrepuser, which we are creating on your behalf and assigning the password of your choice.
+
+### db_password
+
+This is a custom DB password for your dbuser. If you leave this field blank default password will be postgres.
+
+### cpucore
+
+Provide number of cpu core for your new vm.
+
+### ramsize
+
+Provide ramsize for your new vm.
+
+
+### template_name
+
+Provide name of template created in vmware vsphere.This is base template with centos 7 ISO image and configured with at least one user.
+
+### user
+
+Provide username of vmware vsphere user.
+
+### password
+
+Provide password of vmware vsphere username
+
+### vsphere_server
+
+Provide vmware vsphere server address or URL
+
+### datastore
+
+Provide storage name in your datacenter
+
+### compute_cluster
+
+Provide a compute cluster name in your datacenter.
+
+## network
+
+Provide network name in your datacenter.
+
+Once you edit a file and supplied mandatory fields save this file and exit from it.
+
+### cluster_name
+
+This is an optional field for tagging your resources. You can leave this field blank and we will use default epas12 as a tag name.
+
+### efm_role_password
+
+We are creating DB roles edbefm for EFM operations. Here you need to provide password for that user.
+
+### notification_email_address
+
+Provide EFM notification email address to receive cluster health notification or any change in status.
+
+### cpucore_pem
+
+We are creating new VM for PEM monitoring server provide configuration for your PEM monitoring server here.
+
+Provide CPU core for your VM. By default this is 2 core. Increase this as per your need.
+
+### ramsize_pem
+
+Provide RAM size in MB for your VM. By default it is 1024. Increase this size as per your need.
+
+### db_password_pem
+
+This is DB password for your PEM monitoring server.
+
+
+### cpucore_bart
+
+We are creating new BART VM provide CPU core for your BART server. By default it is 2 core.
+
+### ramsize_bart
+
+Provide RAM size in MB for your VM. By default it is 1024. Increase this size as per your need.
+
+### retention_period
+
+This determines when an active backup should be marked as obsolete. You can specify the retention policy either in terms of number of backup or in terms of duration (days, weeks, or months). eg 3 MONTHS or 7 DAYS or 1 WEEK
+Leave it blank if you don't want to put any retention policy.
+
+### size
+
+We are creating and attaching new disk on your VM for back up store. Please provide size of that disk here. This size should be double than of your DB size.
+
+## Deploy 
+
+Once you are done with editing the file save it and exit from it.
+
+Run below command to start process of registering pem agent with pem server
+
+### terraform init
+
+### terraform apply
+
+This will prompt you to enter yes to create the resource. Type yes and hit the enter key. This will start the process of creating and configuring the BART server.
+
+Once this terraform apply completes, you will see IP of all the server created.
+
+PEM monitoring server can be access on your browser using below URL
+
+https://PEM_SERVER_IP:8443/pem
+
+Username: enterprisedb
+
+Password: The one you entered in input file.
+
+
+
