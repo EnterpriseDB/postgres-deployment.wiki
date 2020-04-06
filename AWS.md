@@ -901,7 +901,285 @@ Run below command to start process of registering pem agent with pem server
 This will prompt you to enter a region where resources are going to be created. Please supply region-name. Make sure you are supplying the same region name where VPC created and provided in the terraform input config file.
 This will again prompt you to enter yes to create the resource. Type yes and hit the enter key. This will start the process of creating and configuring the DB cluster.
 
-BART server need to take backup of clusters frequently. With this deployment we have added two schedule jobs for 
-back up. One job will take full backup every sunday at 00 hour 05 min.
+BART server need to take backup of clusters frequently. With this deployment we have added two schedule jobs for back up. One job will take full backup every sunday at 00 hour 05 min.
 
 Another job will take incremental backup daily at 00 hour 45 min. You can always modify this timing by logging on to BART server.
+
+
+# EDB TOOLS
+
+## Introduction
+
+EDB tools deployment script allows you to create and use all EDB tools together. These EDB tools include three-node DB cluster, EFM setup, PEM server, PEM agent, BART server. We have used all the latest versions of these tools so in one go you can set up all the tools together.
+
+## Prerequisite
+
+* Terraform installed on your machine
+* Ansible installed on your machine.
+* IAM users with programmatic access.
+* VPC created on your AWS account in the region of your choice.
+* Minimum 3 subnets created in your VPC with public IP auto-enabled.
+* Key pair created in advance for ssh
+* Subscription for EDB yum repository (If using EDB Postgres)
+* Optional IAM role created.
+* S3 bucket created for backup.
+* Subscription to centos 7 AMI on the AWS marketplace. (https://aws.amazon.com/marketplace/pp/Centosorg-CentOS-7-x8664-with-Updates-HVM/B00O7WM7QW)
+
+## Install Terraform
+
+You can install terraform by following instructions [here](https://www.terraform.io/downloads.html). We have tested with terraform version 0.12.18.
+
+## Install Ansible
+
+You can install Ansible by following instruction [here](https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html)
+
+## Create an IAM user
+
+You need to create an IAM user with programmatic access. This IAM user we will require to create a resource on your AWS account.
+
+Minimum permission for this IAM user as follows
+
+* To create an instance
+* To terminate an instance
+* Create EIP
+* Associate EIP
+* Release EIP
+* S3 object get and put permission.
+
+Additional permission (optional) to attach the IAM role to the ec2 instance. This IAM role we need in EFM. In case of failover, we will detach EIP from the master node and attach it to the new master node. 
+
+## Create VPC in your AWS account:
+
+You need to create VPC in advance with a minimum of 3 subnets. We create a resource in these 3 different subnets to achieve high availability.
+
+## PEM file for ssh:
+
+You need to create and download pem file at your local system where you have Terraform and Ansible installed. We need  .pem file absolute path and name in terraform input file.
+
+## Subscription for EDB yum repository:
+
+You need EDB yum repository credentials to download software. This you have to provide in a terraform input file.
+
+Modify the following mandatory fields in the terraform config file.
+
+* instance_type
+* ssh_keypair
+* ssh_key_path
+* subnet_id
+* dbengine
+* replication_password
+* vpc_id
+* s3bucket
+* EDB_yumrepo_username
+* EDB_yumrepo_password
+* efm_role_password
+* notification_email_address
+* instance_type_pem
+* subnet_id_pem
+* ssh_keypair_pem
+* ssh_key_path_pem
+* db_password_pem
+* subnet_id_bart
+* instance_type_bart
+* ssh_keypair_bart
+* ssh_key_path_bart
+* size
+
+Except for subnet_id, all the fields accept a single string value. Subnet_id field requires a list of comma-separated values in the square bracket.
+
+For example: subnet_id = [“id1”, “id2”, “id3”]
+
+Along with these mandatory fields, there are optional fields that are as follows.
+
+* iam-instance-profile
+* custom_security_group_id
+* replication_type
+* db_user
+* db_password
+* cluster_name
+* custom_security_group_id_pem
+* custom_security_group_id_bart
+* retention_period
+
+Terraform config file downloaded has a description of these fields.  Here we are providing a more detailed explanation of these fields.
+
+### Instance_type
+
+AWS gives us the option to select machine type as per your requirements. There are a wide range of instance types you can select and provide in terraform config file. Terraform will create an instance of that type.
+For example: t2.micro, m4.xlarge etc
+
+### ssh_keypair
+
+When you create a key pair in aws, you have to provide the name to that key pair, the same name you have to provide in this field. Please do not include the .pem extension
+
+### ssh_key_path
+
+This is an absolute path of your key pair ended with .pem. Eg /usr/kanchan/pgdeploy.pem
+Please make sure you changed permission of this file to either 0400 or 0600 using command chmod 0400 filename.pem
+
+### subnet_id
+
+When you create VPC, you need to create subnets as well. You need to provide ID of those subnets here. For example subnet-20bdsj06b. Make sure this is a public subnet with auto public IP enables setting on. 
+
+### replication_password
+
+We are creating 3 node clusters with replication set up among those. This field will set a replication password for replication role edbrepuser, which we are creating on your behalf and assigning the password of your choice.
+
+### vpc_id
+
+This is the AWS VPC ID you have to provide. Terraform will create a resource in this VPC only.  
+
+### s3bucket
+
+This is s3bucket name which you have to provide for wal archive. This requires you to provide push permission on the server to s3 bucket. We recommend providing this permission using the iam-instance-profile role attached to the instance.
+
+
+### EDB_yumrepo_username
+
+If you have selected Enterprise PostgreSQL as your DB engine, you need to provide this field. 
+
+### EDB_yumrepo_password
+
+This is a yum repo user password.
+
+### iam-instance-profile
+
+As mentioned above if you are installing EFM, in event of failover a fencing script will execute which will detach and attach EIP from the failed master node to  new master node.
+
+So instance must have permission to disassociate EIP and associate with other instances. As the IAM role is a secure way to provide this permission we recommend creating an IAM role and provide the name of that role. The resource created using terraform will have this role attached after creation.
+
+Again this field is optional and you can leave it blank however you need to provide this permission to the instance.
+
+You can either attach the IAM role or provide access_key secret_key by logging into the instance and run AWS configure command.
+
+You can attach following IAM permission to this role
+   
+     {
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "Stmt1578576699220",
+            "Action": [
+                "ec2:AssociateAddress",
+                "ec2:DisassociateAddress"
+            ],
+            "Effect": "Allow",
+            "Resource": "*"
+        },
+        {
+            "Sid": "Stmt1578576863132",
+            "Action": [
+                "s3:GetObject*",
+                "s3:PutObject*"
+            ],
+            "Effect": "Allow",
+            "Resource": "arn:aws:s3:::bucketname/*"
+        }
+    ]
+}
+
+
+### custom_security_group_id
+
+You can create a security group in advance and provide its ID here. With this field, we make sure you whitelist the IP of your choice and open ports required for your DB server. If you leave this field blank we will create a new security group on your behalf with the following rules.
+Please note if you are creating a custom security group please open below ports.
+
+| Port        |   IP-Range
+  ------------| ------------ 
+| 22          |    0.0.0.0/0
+| 5432        |    0.0.0.0/0
+| 5444        |    0.0.0.0/0
+| 7800-7900   |    0.0.0.0/0
+
+
+### replication_type
+
+This field will ask you to select replication type, synchronous or asynchronous. By default, this is asynchronous which means if you leave this field blank cluster will create with asynchronous replication type.
+
+### db_user
+
+If you decide to not use default DB username(for Postgresql its postgres and for Enterprise Postgresql its enterprisedb) you can provide the name of dbuser here. We will create a user from this field and assign default password postgres(which you can change later).
+
+### db_password
+
+This is a custom DB password for your dbuser. If you leave this field blank default password will be postgres.
+
+### cluster_name
+
+This is an optional field for tagging your resource. You can leave this field blank and we will use default dbengine value as a tag name.
+
+### efm_role_password
+We are creating a separate role for EFM operations. Role name is efmadmin, here you need to provide password for that role.
+
+### notification_email_address
+
+Provide an email address to receive cluster health notification or any change in status.
+
+### instance_type_pem
+
+We are creating separate PEM monitoring server so in this field you need to provide instance type like t2.micro m4.xlarge etc.
+
+### custom_security_group_id_pem
+
+You can create security group in advance and for pem monitoring server. Here provide security group ID. If you leave this field blank we will create security group on your behalf. If you are creating security group make sure you open 8443 and 5444 port open.
+
+### subnet_id_pem
+
+Here you need to provide subnet id for pem monitoring server. 
+
+### ssh_keypair_pem
+
+Provide ssh key pair name for PEM monitoring server. This is only name of key pair and #### should not ended with .pem
+
+### ssh_key_path_pem
+
+This is the absolute path of your pem file. For example /Users/Documents/demo.pem
+
+### db_password_pem
+
+Here you need to provide pem monitoring server password.
+
+### subnet_id_bart
+
+We are creating a BART server separately. Here you need to provide subnet id for the BART server.
+
+### instance_type_bart
+
+Provide instance id for BART server like t2.xlarge, m4.large etc.
+
+### custom_security_group_id_bart
+
+Here you can provide security group ID. This is an optional field and you can leave it blank. If this field is blank we will create new security group on your behalf.
+
+### ssh_keypair_bart
+
+Provide ssh key pair name for BART server. This is only name of key pair and #### should not ended with .pem
+
+### ssh_key_path_bart
+
+This is the absolute path of your pem file. For example /Users/Documents/demo.pem
+
+### retention_period
+
+This determines when an active backup should be marked as obsolete. You can specify the retention policy either in terms of number of backup or in terms of duration (days, weeks, or months). eg 3 MONTHS or 7 DAYS or 1 WEEK. Leave it blank if you dont want to specify retention period.  
+
+### size
+
+We are attaching additional EBS volume to store the backup. Here you need to provide the size in GB for that volume. Make sure you are attaching volume with size double of your DB size.
+
+
+# Deploy
+ 
+Run below command to start process of creating EDB tools.
+
+### terraform init
+### terraform apply
+
+This will prompt you to enter a region where resources are going to be created. Please supply region code. Make sure you are supplying the same region name where VPC created and provided in the terraform input config file.
+This will again prompt you to enter yes to create the resource. Type yes and hit the enter key. This will start the process of creating and configuring EDB tools.
+
+
+
+
+
+  
