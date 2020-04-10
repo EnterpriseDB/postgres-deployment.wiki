@@ -53,7 +53,7 @@ SLAVE1 is slave1 server public IP
 SLAVE2 is slave2 server public IP
 
 # SetUp EFM Cluster
-Ansible Deployment For 3 Node Cluster.
+## Ansible Deployment of EFM For 3 Node Cluster.
 If you have the infrastructure ready and want to set up EFM, you can run Ansible playbooks and set that up.
 
 Here are the steps you can follow.
