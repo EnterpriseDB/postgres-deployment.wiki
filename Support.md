@@ -1,4 +1,3 @@
-Postgres Deployment scripts is a contribution by which people can explore both Postgres and EDB tools.
-Users can interact via the git repository comments section. Few staff members are watching it and would be able to answer any how-to questions that would be posted in the comments section.
+Postgres Deployment scripts are an easy way to deploy Postgres and EDB tools at no charge. It is a contribution by the EDB team members which can help people explore both Postgres and EDB tools. Users can interact via the git repository comments section so feel free to leave comments there; however, these scripts are not officially supported by the EnterpriseDB team. 
 
-No direct EDB Support eligibility.
+EnterpriseDB has the largest base of PostgreSQL experts available. Learn more about [Professional Support](https://www.enterprisedb.com/services/ongoing-postgresql-help/postgresql-technical-support).
