@@ -905,6 +905,47 @@ BART server need to take backup of clusters frequently. With this deployment we 
 
 Another job will take incremental backup daily at 00 hour 45 min. You can always modify this timing by logging on to BART server.
 
+## Ansible Deployment For BART.
+
+If you have ec2 instance created and want to configure for BART you can do it using ansible playbook we have created. This playbook will help you to configure BART server without any manual efforts.
+
+Below are the steps you can follow to configure it.
+
+Go inside BART_AWS-->config_bart directory.
+
+Open a hosts file and replace values provided in the file with the actual values of BART server and Database server.
+
+Once you filled all the values run below command to configure BART server.
+
+ansible-playbook -i hosts   bartserver.yml --extra-vars='USER= PASS= BART_IP= DB_IP= DB_ENGINE= DB_PASSWORD= DB_USER= RETENTION_PERIOD='
+
+Where
+
+USER is EDB yum repository username to download package for BART
+
+PASS is EDB yum repository user password.
+
+BART_IP is Bart server public IP address
+
+DB_IP is a database server IP from which Bart server going to take backup.
+
+DB_ENGINE is a database engine installed on the Master server. Eg pg12 or epas12
+
+DB_PASSWORD is a database server superuser password.
+
+DB_USER is a database server super username.
+
+RETENTION_PERIOD is days or weeks you want to keep backup on BART server. You can leave this field blank.
+
+
+Sample ansible-playbook run example is
+
+
+### ansible-playbook -i hosts   bartserver.yml --extra-vars='USER=myname PASS=admine@123 BART_IP=50.2.3.5 DB_IP=112.30.1.3 DB_ENGINE=pg12 DB_PASSWORD=postgres DB_USER=postgres RETENTION_PERIOD=1 DAYS'
+
+
+
+
 
 # EDB TOOLS
 
