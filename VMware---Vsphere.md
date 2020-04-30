@@ -872,7 +872,7 @@ USER is EDB yum repository username to download package for BART
 
 PASS is EDB yum repository user password.
 
-BART_IP is Bart server public IP address
+BART_IP is Bart server IP address
 
 DB_IP is a database server IP from which Bart server going to take backup.
 
